@@ -13,7 +13,7 @@ checkout, no shell, no CLI and no `npm`, and the owner installs nothing.
 ## Choose the workspace first
 
 One Derive connection works in every workspace the owner belongs to: each store, a
-personal workspace, and their sandbox. Every tool that acts in one takes a required
+personal workspace. Every tool that acts in one takes a required
 `workspace`, its `id`. When it isn't clear which workspace the owner means, call
 `list_workspaces` first and ask them; never guess between two stores. Use the same
 `workspace` for every call in a task, and what you may do there is the owner's role in it.
@@ -29,11 +29,11 @@ For a change across stores ("raise Marlboro Red by 10 cents in every store"), ca
 `change_stores` with `dry_run: true` once, show the owner the combined preview (per store,
 old and new values, and stores where nothing matched), and apply it with its `change_id`
 only after they say yes. If some stores weren't reached, call it again with the same
-`change_id`: it finishes only those. Approvals it raises in several stores are decided
-together with `approve_store_change`, after the owner says yes.
+`change_id`: it finishes only those. Approvals it raises in several stores wait for the
+owner: give them the `approveAt` link it returns, where they approve all of them at once.
 
-Apps are made in the business's own workspace, not the sandbox (`create_app` is refused
-there). Only an owner can create, change, deploy or install an app.
+Apps are made, installed and tried in the business's own workspace, on its real data
+(there is no practice store). Only an owner can create, change, deploy or install an app.
 
 ## Build the app
 
@@ -107,10 +107,11 @@ server as `env.NAME`; `list_secret_names` on the app's site shows the names, and
   `DERIVE_CLIENT_SECRET`, `DERIVE_AUTH_URL` and `DERIVE_CORE_URL`.
 - Apps get no database of their own. Data lives in custom tables, reached through the API.
 - Impactful changes (deleting core records, bulk changes) wait for the owner's approval.
-  Show the owner the preview and call `approve` only when they say yes.
-- Try the app against the owner's sandbox (the workspace `list_workspaces` marks
-  `sandbox`), which holds sample data, by installing it there too. Never test against the
-  real business's data unless the owner asks for a copy.
+  Show the owner the preview and give them its `approveAt` link: only a person approves,
+  in Derive, never you. If they say no, call `reject`.
+- Try the app on the workspace's real data, carefully: `dry_run` each change first, write
+  only a few rows, and undo what you don't keep with `change_undo`. Bulk and impactful
+  changes wait for the owner's approval, and uninstalling keeps the app's tables.
 - `delete_site` removes an app's site and its previews for good; confirm with the owner
   first.
 - When a tool fails, its answer has a code and a `next` step: do what it says.
@@ -123,12 +124,3 @@ passing the token in a header (the answer has the exact clone command) and never
 into a file, a remote's URL or a message. Pushes are built like `write_files` changes
 (`main` live, other branches previews), but skip its checks: commit no `.env` file or build
 output, and after changing `derive.app.json` call `register_app` with it.
-
-## Standalone sites (not apps)
-
-Derive's CLI is for standalone sites and for Derive's staff, never for apps. A site that
-isn't a Derive app (no sign-in with Derive, no Core data) is built on the
-person's own machine and uploaded with Derive's CLI: `start_deploy` returns a ticket and the
-exact command to run in the site's folder, such as `npx @derive/cli deploy --ticket <ticket>`.
-Its keys go in `.env.production` in that folder, which the person edits themselves. Apps
-never use the CLI.
