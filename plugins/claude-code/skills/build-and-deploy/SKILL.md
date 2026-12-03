@@ -32,6 +32,8 @@ only after they say yes. If some stores weren't reached, call it again with the 
 `change_id`: it finishes only those. Approvals it raises in several stores wait for the
 owner: give them the `approveAt` link it returns, where they approve all of them at once.
 
+**Screen designs:** before making or changing a screen design (an HTML or SVG file for a store's TVs), read `design_guide`. Screens, playlists, display schedules and lottery boards change through their own tools (`screen_show` and the rest).
+
 Apps are made, installed and tried in the business's own workspace, on its real data
 (there is no practice store). Only an owner can create, change, deploy or install an app.
 
